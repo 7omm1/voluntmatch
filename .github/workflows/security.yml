@@ -97,7 +97,7 @@ jobs:
           coverage: none
 
       - name: composer audit
-        run: composer audit --no-interaction --format=plain
+        run: composer audit --locked --no-interaction --format=plain
 
   dast:
     name: OWASP ZAP (DAST baseline)
