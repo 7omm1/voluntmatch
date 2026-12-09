@@ -78,6 +78,7 @@ Para alojar la demo, usa una base de datos exclusiva con datos ficticios. Config
 | `app/Services/` | Asistente, herramientas MCP e integraciones. |
 | `config/` y `routes/` | Configuración de Laravel y rutas web y API. |
 | `database/` | Migraciones, factories y seeders. |
+| `docs/security/` | Modelo de amenazas, checklist ASVS, OWASP Top 10 y write-ups del laboratorio. |
 | `resources/views/` y `lang/es/` | Plantillas Blade y mensajes en español. |
 | `public/` | Punto de entrada, CSS y JavaScript. |
 | `tests/` | Pruebas unitarias y de funcionalidad. |
