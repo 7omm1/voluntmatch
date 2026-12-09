@@ -34,6 +34,8 @@ class ChatbotLlmTest extends TestCase
 
     public function test_el_modelo_recibe_el_historial_de_la_conversacion(): void
     {
+        config(['chatbot.observability.store_message_content' => true]);
+
         Http::fake([
             'llm.test/*' => Http::sequence()
                 ->push($this->completion('Primera respuesta de Vera.'))

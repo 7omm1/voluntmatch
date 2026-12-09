@@ -10,6 +10,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Database\Seeders\ChatbotKnowledgeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class AssistantApiTest extends TestCase
@@ -119,10 +120,23 @@ class AssistantApiTest extends TestCase
         $this->assertNotSame('', $token);
         $this->assertSame(0, Ticket::count());
 
-        $this->withToken($plain)->postJson('/api/v1/assistant/confirm', [
+        $confirmacion = [
             'token' => $token,
             'decision' => 'accept',
-        ])->assertOk();
+        ];
+
+        $lock = Cache::lock('chatbot.pending.'.$token.'.confirm', 10);
+        $this->assertTrue($lock->get());
+
+        try {
+            $this->withToken($plain)->postJson('/api/v1/assistant/confirm', $confirmacion)
+                ->assertOk()->assertJsonPath('ok', false);
+            $this->assertDatabaseCount('tickets', 0);
+        } finally {
+            $lock->release();
+        }
+
+        $this->withToken($plain)->postJson('/api/v1/assistant/confirm', $confirmacion)->assertOk();
 
         $this->assertSame(1, Ticket::count());
         $this->assertSame('asistente', Ticket::first()->canal);
@@ -147,6 +161,16 @@ class AssistantApiTest extends TestCase
 
         $this->withToken($plain)->postJson('/api/v1/assistant/messages', ['message' => 'Hola'])
             ->assertStatus(401);
+    }
+
+    public function test_la_api_devuelve_403_si_el_rol_del_token_ya_no_coincide(): void
+    {
+        $usuario = User::factory()->create(['role' => 'admin']);
+        [, $plain] = ApiClient::issue('Conector de soporte', 'admin', $usuario, ['assistant:tools']);
+
+        $usuario->update(['role' => 'voluntario']);
+
+        $this->withToken($plain)->getJson('/api/v1/tools')->assertForbidden();
     }
 
     public function test_el_servidor_mcp_completa_el_handshake_y_expone_solo_herramientas_locales(): void

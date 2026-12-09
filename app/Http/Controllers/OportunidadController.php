@@ -18,12 +18,13 @@ class OportunidadController extends Controller
     public static function demo(): array
     {
         $deLaBase = Oportunidad::query()
+            ->publicadas()
             ->orderBy('id')
             ->get()
             ->map(fn (Oportunidad $oportunidad) => self::mapear($oportunidad))
             ->all();
 
-        return $deLaBase !== [] ? $deLaBase : OportunidadesDemo::todas();
+        return $deLaBase !== [] || Oportunidad::query()->exists() ? $deLaBase : OportunidadesDemo::todas();
     }
 
     /**
@@ -68,6 +69,8 @@ class OportunidadController extends Controller
     public function show(Oportunidad $oportunidad)
     {
         if ($oportunidad->exists) {
+            abort_unless($oportunidad->estado === 'publicada', 404);
+
             $oportunidad->registrarVista();
         }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,8 +18,8 @@ class RegistroTest extends TestCase
         // Las credenciales del admin nunca deben aparecer en la interfaz.
         $login = $this->get('/login');
         $login->assertOk();
-        $login->assertDontSee('REDACTED');
-        $login->assertDontSee('admin@voluntmatch.org');
+        $login->assertDontSee(AdminSeeder::DEMO_PASSWORD);
+        $login->assertDontSee(User::DEMO_ADMIN_EMAIL);
     }
 
     public function test_registro_de_estudiante_crea_rol_voluntario(): void

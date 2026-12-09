@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Oportunidad;
 use App\Models\Postulacion;
 use App\Models\User;
+use Database\Seeders\OportunidadSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +15,7 @@ class PostulacionTest extends TestCase
 
     private function sembrarOportunidad(): Oportunidad
     {
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
 
         return Oportunidad::first();
     }
@@ -88,6 +89,20 @@ class PostulacionTest extends TestCase
         $this->actingAs($user)
             ->post('/postular', ['oportunidad_id' => 999999])
             ->assertSessionHasErrors(['oportunidad_id']);
+    }
+
+    public function test_ninguno_de_los_flujos_permite_postular_a_una_oportunidad_no_publicada(): void
+    {
+        $oportunidad = Oportunidad::factory()->create(['estado' => 'borrador']);
+        $voluntario = User::factory()->create(['role' => 'voluntario']);
+
+        $this->actingAs($voluntario)
+            ->post('/postular', ['oportunidad_id' => $oportunidad->id])
+            ->assertSessionHasErrors('oportunidad_id');
+
+        $this->postJson(route('voluntario.postular', $oportunidad))->assertNotFound();
+
+        $this->assertDatabaseCount('postulaciones', 0);
     }
 
     private function assertGuestCanNotHavePostulaciones(int $userId): void

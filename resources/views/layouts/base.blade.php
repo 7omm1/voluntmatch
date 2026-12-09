@@ -41,11 +41,15 @@
     <script src="{{ asset('js/site/chatbot.js') }}" defer></script>
 </head>
 <body>
+    @if (config('app.demo_mode'))
+        <p class="demo-notice">Demo pública de solo lectura. Usa las cuentas de demostración y evita introducir datos personales.</p>
+    @endif
+
     <div class="app-shell">
         @yield('content')
     </div>
 
-    @if (config('chatbot.enabled'))
+    @if (config('chatbot.enabled') && ! config('app.demo_mode'))
         @include('partials.chatbot')
     @endif
 

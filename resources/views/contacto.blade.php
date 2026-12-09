@@ -14,7 +14,7 @@
             <div class="contact-cards">
                 <div class="contact-card">
                     <b>Correo</b>
-                    <small>hola@voluntmatch.org</small>
+                    <small>hola@voluntmatch.test</small>
                 </div>
                 <div class="contact-card">
                     <b>Horario de atención</b>
@@ -22,7 +22,7 @@
                 </div>
                 <div class="contact-card">
                     <b>Soporte para ONG</b>
-                    <small>ong@voluntmatch.org</small>
+                    <small>ong@voluntmatch.test</small>
                 </div>
             </div>
         </div>

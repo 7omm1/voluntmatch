@@ -8,26 +8,23 @@ use App\Models\Postulacion;
 use App\Models\User;
 use App\Support\OportunidadesDemo;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
  * Comunidad de demostracion: las tres ONG del catalogo, cada una con
  * su cuenta de acceso, y estudiantes con perfil completo para que
- * ambos paneles tengan datos reales.
+ * ambos paneles tengan datos ficticios.
  *
- * Credenciales: todas las cuentas usan la contrasenia "password".
  * Es idempotente: se puede ejecutar varias veces sin duplicar filas.
  */
 class ComunidadDemoSeeder extends Seeder
 {
-    /** Hash unico reutilizado por todas las cuentas demo. */
-    private string $passwordHash;
+    public const NGO_PASSWORD = 'VoluntMatch-Demo-ONG-2026!';
+
+    public const VOLUNTEER_PASSWORD = 'VoluntMatch-Demo-Voluntario-2026!';
 
     public function run(): void
     {
-        $this->passwordHash = Hash::make('password');
-
         // El catalogo es la fuente unica de oportunidades (3 ONG x 10).
         $this->call(OportunidadSeeder::class);
 
@@ -46,22 +43,22 @@ class ComunidadDemoSeeder extends Seeder
                 ['email' => $datos['email']],
                 [
                     'name' => $datos['nombre'],
-                    'password' => $this->passwordHash,
+                    'password' => self::NGO_PASSWORD,
                     'role' => 'organizacion',
-                    'phone' => '9'.str_pad((string) (20000000 + count($organizaciones)), 8, '0', STR_PAD_LEFT),
+                    'phone' => null,
                     'region' => $datos['region'],
                     'city' => $datos['ciudad'],
-                    'ruc' => $datos['ruc'],
+                    'ruc' => null,
                     'org_type' => 'ONG',
                     'legal_rep' => 'Representante de '.$datos['nombre'],
                     'sector' => $datos['sector'],
                     'mission' => $datos['mision'],
-                    'website' => 'https://'.str($datos['nombre'])->slug().'.org',
+                    'website' => $datos['sitio_web'],
                 ],
             );
 
             $organizaciones[] = Organizacion::updateOrCreate(
-                ['ruc' => $datos['ruc']],
+                ['slug' => Str::slug($datos['nombre'])],
                 [
                     'user_id' => $usuario->id,
                     'nombre' => $datos['nombre'],
@@ -91,36 +88,36 @@ class ComunidadDemoSeeder extends Seeder
     private function crearVoluntarios(): array
     {
         $datos = [
-            ['Sofía Martín', 'sofia@voluntmatch.test', 'Diseño', 'UPC', '6', '6-10', ['Lima', 'Miraflores'], ['Figma' => 92, 'Creatividad' => 88, 'Comunicación' => 84, 'Liderazgo' => 70, 'Trabajo en equipo' => 90], ['Inclusión y discapacidad', 'Educación']],
-            ['Álvaro Vega', 'alvaro@voluntmatch.test', 'Informática', 'Universidad Nacional de Ingeniería', '8', '11-15', ['Lima', 'San Miguel'], ['React' => 94, 'Node.js' => 88, 'Liderazgo' => 76, 'Análisis' => 85, 'Trabajo en equipo' => 80], ['Tecnología', 'Educación']],
-            ['Nora Campos', 'nora@voluntmatch.test', 'Comunicación', 'Universidad de Lima', '5', '6-10', ['Lima', 'Barranco'], ['Estrategia' => 90, 'Copywriting' => 86, 'Creatividad' => 84, 'Comunicación' => 93, 'Trabajo en equipo' => 78], ['Medio ambiente', 'Cultura y arte']],
-            ['Leo Santos', 'leo@voluntmatch.test', 'Estadística', 'Universidad Nacional Mayor de San Marcos', '4', '6-10', ['Lima', 'Lima'], ['Python' => 91, 'SQL' => 87, 'Análisis' => 94, 'Trabajo en equipo' => 74, 'Comunicación' => 70], ['Educación', 'Tecnología']],
-            ['Camila Rojas', 'camila@voluntmatch.test', 'Psicología', 'PUCP', '7', '6-10', ['Lima', 'Jesús María'], ['Empatía' => 93, 'Comunicación' => 89, 'Liderazgo' => 72, 'Trabajo en equipo' => 88, 'Análisis' => 68], ['Salud', 'Niñez y adolescencia']],
-            ['Diego Paredes', 'diego@voluntmatch.test', 'Ingeniería Ambiental', 'Universidad Nacional Agraria La Molina', '6', '6-10', ['Lima', 'La Molina'], ['Sostenibilidad' => 90, 'Análisis' => 82, 'Trabajo en equipo' => 86, 'Liderazgo' => 74, 'Comunicación' => 71], ['Medio ambiente', 'Animales']],
-            ['Valeria Quispe', 'valeria@voluntmatch.test', 'Marketing', 'Universidad del Pacífico', '5', '6-10', ['Lima', 'Surco'], ['Marketing' => 91, 'Creatividad' => 86, 'Comunicación' => 90, 'Estrategia' => 84, 'Liderazgo' => 73], ['Emprendimiento', 'Educación']],
-            ['Renzo Ibáñez', 'renzo@voluntmatch.test', 'Ingeniería de Sistemas', 'Universidad Nacional de San Agustín', '7', '11-15', ['Arequipa', 'Arequipa'], ['Java' => 88, 'APIs REST' => 84, 'SQL' => 80, 'Análisis' => 82, 'Trabajo en equipo' => 76], ['Tecnología', 'Derechos humanos']],
-            ['Lucía Herrera', 'lucia@voluntmatch.test', 'Educación', 'Universidad Nacional de Trujillo', '8', '6-10', ['La Libertad', 'Trujillo'], ['Docencia' => 94, 'Comunicación' => 88, 'Empatía' => 90, 'Liderazgo' => 80, 'Creatividad' => 75], ['Educación', 'Niñez y adolescencia']],
-            ['Marco Silva', 'marco@voluntmatch.test', 'Arquitectura', 'Universidad Católica de Santa María', '5', '6-10', ['Arequipa', 'Arequipa'], ['Diseño' => 87, 'Creatividad' => 85, 'Análisis' => 76, 'Trabajo en equipo' => 82, 'Comunicación' => 74], ['Cultura y arte', 'Medio ambiente']],
-            ['Ana Lucero', 'ana@voluntmatch.test', 'Medicina', 'Universidad Nacional de Piura', '9', '1-5', ['Piura', 'Piura'], ['Salud' => 92, 'Empatía' => 91, 'Comunicación' => 84, 'Análisis' => 78, 'Trabajo en equipo' => 83], ['Salud', 'Adultos mayores']],
-            ['Jorge Núñez', 'jorge@voluntmatch.test', 'Administración', 'Universidad César Vallejo', '6', '6-10', ['Lima', 'Los Olivos'], ['Estrategia' => 84, 'Análisis' => 80, 'Liderazgo' => 86, 'Comunicación' => 78, 'Trabajo en equipo' => 88], ['Emprendimiento', 'Deporte y recreación']],
-            ['Fiorella Ramos', 'fiorella@voluntmatch.test', 'Comunicación Audiovisual', 'Universidad de Piura', '4', '1-5', ['Piura', 'Castilla'], ['Video' => 89, 'Creatividad' => 91, 'Comunicación' => 86, 'Trabajo en equipo' => 79, 'Liderazgo' => 68], ['Cultura y arte', 'Derechos humanos']],
-            ['Pablo Cárdenas', 'pablo@voluntmatch.test', 'Contabilidad', 'Universidad San Ignacio de Loyola', '10', '11-15', ['Lima', 'La Victoria'], ['Finanzas' => 90, 'Análisis' => 88, 'Liderazgo' => 81, 'Comunicación' => 73, 'Trabajo en equipo' => 84], ['Emprendimiento', 'Educación']],
+            ['sofia@voluntmatch.test', 'Diseño', '6', '6-10', ['Lima', 'Miraflores'], ['Figma' => 92, 'Creatividad' => 88, 'Comunicación' => 84, 'Liderazgo' => 70, 'Trabajo en equipo' => 90], ['Inclusión y discapacidad', 'Educación']],
+            ['alvaro@voluntmatch.test', 'Informática', '8', '11-15', ['Lima', 'San Miguel'], ['React' => 94, 'Node.js' => 88, 'Liderazgo' => 76, 'Análisis' => 85, 'Trabajo en equipo' => 80], ['Tecnología', 'Educación']],
+            ['nora@voluntmatch.test', 'Comunicación', '5', '6-10', ['Lima', 'Barranco'], ['Estrategia' => 90, 'Copywriting' => 86, 'Creatividad' => 84, 'Comunicación' => 93, 'Trabajo en equipo' => 78], ['Medio ambiente', 'Cultura y arte']],
+            ['leo@voluntmatch.test', 'Estadística', '4', '6-10', ['Lima', 'Lima'], ['Python' => 91, 'SQL' => 87, 'Análisis' => 94, 'Trabajo en equipo' => 74, 'Comunicación' => 70], ['Educación', 'Tecnología']],
+            ['camila@voluntmatch.test', 'Psicología', '7', '6-10', ['Lima', 'Jesús María'], ['Empatía' => 93, 'Comunicación' => 89, 'Liderazgo' => 72, 'Trabajo en equipo' => 88, 'Análisis' => 68], ['Salud', 'Niñez y adolescencia']],
+            ['diego@voluntmatch.test', 'Ingeniería Ambiental', '6', '6-10', ['Lima', 'La Molina'], ['Sostenibilidad' => 90, 'Análisis' => 82, 'Trabajo en equipo' => 86, 'Liderazgo' => 74, 'Comunicación' => 71], ['Medio ambiente', 'Animales']],
+            ['valeria@voluntmatch.test', 'Marketing', '5', '6-10', ['Lima', 'Surco'], ['Marketing' => 91, 'Creatividad' => 86, 'Comunicación' => 90, 'Estrategia' => 84, 'Liderazgo' => 73], ['Emprendimiento', 'Educación']],
+            ['renzo@voluntmatch.test', 'Ingeniería de Sistemas', '7', '11-15', ['Arequipa', 'Arequipa'], ['Java' => 88, 'APIs REST' => 84, 'SQL' => 80, 'Análisis' => 82, 'Trabajo en equipo' => 76], ['Tecnología', 'Derechos humanos']],
+            ['lucia@voluntmatch.test', 'Educación', '8', '6-10', ['La Libertad', 'Trujillo'], ['Docencia' => 94, 'Comunicación' => 88, 'Empatía' => 90, 'Liderazgo' => 80, 'Creatividad' => 75], ['Educación', 'Niñez y adolescencia']],
+            ['marco@voluntmatch.test', 'Arquitectura', '5', '6-10', ['Arequipa', 'Arequipa'], ['Diseño' => 87, 'Creatividad' => 85, 'Análisis' => 76, 'Trabajo en equipo' => 82, 'Comunicación' => 74], ['Cultura y arte', 'Medio ambiente']],
+            ['ana@voluntmatch.test', 'Medicina', '9', '1-5', ['Piura', 'Piura'], ['Salud' => 92, 'Empatía' => 91, 'Comunicación' => 84, 'Análisis' => 78, 'Trabajo en equipo' => 83], ['Salud', 'Adultos mayores']],
+            ['jorge@voluntmatch.test', 'Administración', '6', '6-10', ['Lima', 'Los Olivos'], ['Estrategia' => 84, 'Análisis' => 80, 'Liderazgo' => 86, 'Comunicación' => 78, 'Trabajo en equipo' => 88], ['Emprendimiento', 'Deporte y recreación']],
+            ['fiorella@voluntmatch.test', 'Comunicación Audiovisual', '4', '1-5', ['Piura', 'Castilla'], ['Video' => 89, 'Creatividad' => 91, 'Comunicación' => 86, 'Trabajo en equipo' => 79, 'Liderazgo' => 68], ['Cultura y arte', 'Derechos humanos']],
+            ['pablo@voluntmatch.test', 'Contabilidad', '10', '11-15', ['Lima', 'La Victoria'], ['Finanzas' => 90, 'Análisis' => 88, 'Liderazgo' => 81, 'Comunicación' => 73, 'Trabajo en equipo' => 84], ['Emprendimiento', 'Educación']],
         ];
 
         $voluntarios = [];
 
-        foreach ($datos as $indice => [$nombre, $email, $carrera, $universidad, $ciclo, $disponibilidad, [$region, $ciudad], $skills, $intereses]) {
+        foreach ($datos as $indice => [$email, $carrera, $ciclo, $disponibilidad, [$region, $ciudad], $skills, $intereses]) {
             $voluntarios[] = User::updateOrCreate(
                 ['email' => $email],
                 [
-                    'name' => $nombre,
-                    'password' => $this->passwordHash,
+                    'name' => sprintf('Voluntariado Demo %02d', $indice + 1),
+                    'password' => self::VOLUNTEER_PASSWORD,
                     'role' => 'voluntario',
-                    'phone' => '9'.str_pad((string) (30000000 + $indice), 8, '0', STR_PAD_LEFT),
+                    'phone' => null,
                     'region' => $region,
                     'city' => $ciudad,
-                    'dni' => (string) (70000001 + $indice),
-                    'university' => $universidad,
+                    'dni' => null,
+                    'university' => 'Instituto Demo VoluntMatch',
                     'career' => $carrera,
                     'cycle' => $ciclo,
                     'availability' => $disponibilidad,

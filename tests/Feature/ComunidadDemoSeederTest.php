@@ -37,7 +37,7 @@ class ComunidadDemoSeederTest extends TestCase
 
         $this->post('/logear', [
             'email' => 'sofia@voluntmatch.test',
-            'password' => 'password',
+            'password' => ComunidadDemoSeeder::VOLUNTEER_PASSWORD,
         ])->assertRedirect(route('home'));
 
         foreach ([
@@ -51,7 +51,7 @@ class ComunidadDemoSeederTest extends TestCase
             $this->actingAs($sofia)->get(route($ruta))->assertOk();
         }
 
-        $this->actingAs($sofia)->get(route('voluntario.resumen'))->assertSee('Sofía');
+        $this->actingAs($sofia)->get(route('voluntario.resumen'))->assertSee('Voluntariado');
         $this->actingAs($sofia)->get(route('voluntario.matches'))->assertSee('MATCH');
         $this->actingAs($sofia)->get(route('voluntario.postulaciones'))->assertSee('Aceptado');
     }

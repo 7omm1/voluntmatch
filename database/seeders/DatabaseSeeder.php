@@ -14,13 +14,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Cuenta administradora: credenciales desde .env (ADMIN_EMAIL / ADMIN_PASSWORD).
+        // Cuenta administradora local o cuenta pública de solo lectura en modo demo.
         $this->call(AdminSeeder::class);
 
         // Catalogo de oportunidades demo en la tabla real `oportunidades`.
         $this->call(OportunidadSeeder::class);
 
-        // Varias ONG y estudiantes con perfiles y postulaciones reales.
+        // Varias ONG y estudiantes con perfiles y postulaciones ficticios.
         $this->call(ComunidadDemoSeeder::class);
 
         // Red de ONG del Cusco para el directorio publico y el mapa.

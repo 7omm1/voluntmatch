@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anuncio;
+use App\Models\ApiClient;
 use App\Models\Configuracion;
 use App\Models\Oportunidad;
 use App\Models\Organizacion;
@@ -97,6 +98,7 @@ class PanelAdminTest extends TestCase
     {
         $admin = $this->admin();
         $usuario = User::factory()->create(['role' => 'voluntario']);
+        [$cliente] = ApiClient::issue('Conector del voluntario', 'voluntario', $usuario);
 
         $this->actingAs($admin)
             ->patch("/admin/usuarios/{$usuario->id}/rol", ['role' => 'organizacion'])
@@ -105,6 +107,9 @@ class PanelAdminTest extends TestCase
         $this->assertSame('organizacion', $usuario->refresh()->role);
         $this->assertNotNull($usuario->organizacion);
         $this->assertFalse($usuario->organizacion->verificada);
+        $cliente->refresh();
+        $this->assertFalse($cliente->active);
+        $this->assertNotNull($cliente->revoked_at);
     }
 
     public function test_verificar_y_rechazar_organizaciones(): void

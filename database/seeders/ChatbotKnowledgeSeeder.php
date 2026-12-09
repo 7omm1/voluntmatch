@@ -138,7 +138,7 @@ El espacio del estudiante vive en la ruta Mi espacio. Tiene estas secciones:
 Un perfil completo mejora la calidad de los matches. Revisa tus datos personales, habilidades, disponibilidad y causas de interés. Puedes abrir la ventana Completar perfil desde tu panel sin salir de la sección.
 
 ## Privacidad
-Tu DNI y celular no se publican. Las organizaciones ven un perfil resumido cuando postulas o haces match. Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición escribiendo a privacidad@voluntmatch.org.
+Tu DNI y celular no se publican. Las organizaciones ven un perfil resumido cuando postulas o haces match. Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición escribiendo a privacidad@voluntmatch.test.
 TXT,
             ],
             [
@@ -184,7 +184,7 @@ VoluntMatch trata los datos personales conforme a la Ley N.º 29733 de Protecci�
 El perfil resumido (nombre, carrera, habilidades y disponibilidad) puede ser visible para organizaciones cuando postulas o haces match. El DNI y el celular no se publican. La exportación de registros con datos personales está reservada a la administración del ecosistema.
 
 ## Tus derechos
-Puedes solicitar acceso, rectificación, cancelación u oposición escribiendo a privacidad@voluntmatch.org. Conservamos tus datos mientras tu cuenta esté activa; después se eliminan o anonimizan salvo obligaciones legales.
+Puedes solicitar acceso, rectificación, cancelación u oposición escribiendo a privacidad@voluntmatch.test. Conservamos tus datos mientras tu cuenta esté activa; después se eliminan o anonimizan salvo obligaciones legales.
 
 ## El asistente
 El asistente nunca te pedirá contraseñas, códigos de verificación ni datos de tarjetas. Las conversaciones se usan para responder y mejorar la seguridad del servicio; no se comparten con otras cuentas.
@@ -258,7 +258,7 @@ Puedes completar tu perfil y preparar oportunidades, pero la ficha no aparecerá
 El rol se fija al registrarse. Si necesitas una cuenta de organización, regístrate desde Registrar ONG con el correo institucional. Para casos especiales, abre un caso de soporte.
 
 ## ¿Cómo elimino mi cuenta?
-Escríbenos a privacidad@voluntmatch.org o abre un caso de soporte. La eliminación se sujeta a las obligaciones legales de conservación.
+Escríbenos a privacidad@voluntmatch.test o abre un caso de soporte. La eliminación se sujeta a las obligaciones legales de conservación.
 TXT,
             ],
             [
@@ -339,7 +339,7 @@ TXT,
 Las organizaciones y la administración pueden usar el asistente para mantener el seguimiento de personas y casos.
 
 ## CRM
-Puedes pedir: "Registra a Ana Torres en el CRM con el correo ana@ejemplo.com en la etapa contactado". El asistente guarda el contacto con etapa (nuevo, contactado, entrevista, voluntario o descartado), notas y fuente. Si el CRM externo está configurado, el contacto también se sincroniza; si falla, queda guardado localmente.
+Puedes pedir: "Registra a Contacto Demo en el CRM con el correo contacto@voluntmatch.test en la etapa contactado". El asistente guarda el contacto con etapa (nuevo, contactado, entrevista, voluntario o descartado), notas y fuente. Si el CRM externo está configurado, el contacto también se sincroniza; si falla, queda guardado localmente.
 
 ## Mesa de ayuda
 Puedes abrir un caso con: "Abre un ticket porque una voluntaria no puede completar su perfil". El caso aparece en la mesa de ayuda interna con prioridad y canal, y se replica al proveedor externo si está configurado.

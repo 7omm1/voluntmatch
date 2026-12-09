@@ -194,6 +194,10 @@ class AuthController extends Controller
         // la contrasenia: el bloqueo lo decide la administracion.
         $cuenta = User::where('email', $credenciales['email'])->first();
 
+        if ($cuenta?->email === User::DEMO_ADMIN_EMAIL && ! config('app.demo_mode')) {
+            return back()->with('error', 'El correo electrónico o la contraseña son incorrectos.');
+        }
+
         if ($cuenta && $cuenta->estaBloqueado()) {
             return back()->with('error', 'Tu cuenta está suspendida. Escríbenos desde la página de contacto para revisar tu caso.');
         }

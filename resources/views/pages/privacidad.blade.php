@@ -72,8 +72,8 @@
             <h2>5. Tus derechos (ARCO)</h2>
             <p>
                 Puedes ejercer tus derechos de <strong>acceso, rectificación, cancelación y oposición</strong>
-                escribiendo a <a href="mailto:privacidad@voluntmatch.org">privacidad@voluntmatch.org</a>.
-                Responderemos en un plazo razonable según la normativa vigente.
+                mediante el canal de privacidad que indique quien opera la instalación.
+                En la demo pública los perfiles son ficticios.
             </p>
 
             <h2>6. Seguridad y conservación</h2>

@@ -9,15 +9,25 @@ use Illuminate\Support\Str;
 /**
  * Crea (o actualiza) la cuenta administradora del ecosistema VoluntMatch.
  *
- * Las credenciales nunca viven en el codigo: se leen del archivo .env
- * (ADMIN_EMAIL y ADMIN_PASSWORD). Si ADMIN_PASSWORD no esta definida, se
- * genera una aleatoria y se muestra una sola vez por consola.
+ * La cuenta pública solo se crea en modo demo. Para la cuenta normal,
+ * si ADMIN_PASSWORD está vacía, genera una clave y la muestra por consola.
  */
 class AdminSeeder extends Seeder
 {
+    public const DEMO_PASSWORD = 'VoluntMatch-Demo-Admin-2026!';
+
     public function run(): void
     {
-        $email = (string) env('ADMIN_EMAIL', 'admin@voluntmatch.org');
+        if (config('app.demo_mode')) {
+            User::updateOrCreate(
+                ['email' => User::DEMO_ADMIN_EMAIL],
+                ['name' => 'Administración Demo', 'password' => self::DEMO_PASSWORD, 'role' => 'admin'],
+            );
+
+            return;
+        }
+
+        $email = (string) env('ADMIN_EMAIL', 'admin@voluntmatch.test');
         $password = (string) env('ADMIN_PASSWORD');
         $generada = false;
 

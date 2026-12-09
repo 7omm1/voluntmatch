@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ApiClient;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +44,14 @@ class AuthenticateApiClient
         }
 
         $user = $client->user;
+
+        if ($user?->email === User::DEMO_ADMIN_EMAIL) {
+            return $this->error('La cuenta de demostración no tiene acceso a la API.', 403);
+        }
+
+        if ($client->role !== 'public' && (! $user || $user->role !== $client->role)) {
+            return $this->error('El token ya no está autorizado para esta cuenta.', 403);
+        }
 
         if ($user && $user->estaBloqueado()) {
             return $this->error('La cuenta asociada al token está suspendida.', 403);

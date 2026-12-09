@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateApiClient;
+use App\Http\Middleware\EnsureDemoMode;
 use App\Http\Middleware\EnsureNotBlocked;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
@@ -24,7 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Las cuentas suspendidas pierden el acceso en la siguiente peticion.
         $middleware->web(append: [
             EnsureNotBlocked::class,
+            EnsureDemoMode::class,
         ]);
+        $middleware->api(prepend: [EnsureDemoMode::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

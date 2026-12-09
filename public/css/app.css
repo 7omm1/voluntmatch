@@ -12,6 +12,16 @@
   border: 0 solid;
 }
 
+.demo-notice {
+  position: relative;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: #ffedc2;
+  color: #442b08;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 html,
 :host {
   line-height: 1.5;

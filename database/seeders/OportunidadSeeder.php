@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Oportunidad;
 use App\Models\Organizacion;
 use App\Support\OportunidadesDemo;
-use App\Support\Peru;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -24,10 +23,10 @@ class OportunidadSeeder extends Seeder
 
         foreach (OportunidadesDemo::organizaciones() as $datos) {
             $organizaciones[$datos['nombre']] = Organizacion::updateOrCreate(
-                ['ruc' => $datos['ruc']],
+                ['slug' => Str::slug($datos['nombre'])],
                 [
                     'nombre' => $datos['nombre'],
-                    'slug' => Str::slug($datos['nombre']),
+                    'ruc' => null,
                     'sector' => $datos['sector'],
                     'mision' => $datos['mision'],
                     'descripcion' => $datos['descripcion'] ?? null,
@@ -44,9 +43,6 @@ class OportunidadSeeder extends Seeder
                 ],
             );
 
-            if (! Peru::rucValido($datos['ruc'])) {
-                $this->command?->warn("El RUC de demostracion {$datos['ruc']} no pasa la validacion; revisa OportunidadSeeder.");
-            }
         }
 
         foreach (OportunidadesDemo::todas() as $demo) {

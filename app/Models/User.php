@@ -21,6 +21,8 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public const DEMO_ADMIN_EMAIL = 'admin.demo@voluntmatch.test';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 

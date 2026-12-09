@@ -160,33 +160,53 @@ class ToolExecutor
      */
     public function confirm(string $token, bool $accept, array $context): array
     {
-        $pending = Cache::get('chatbot.pending.'.$token);
+        $key = 'chatbot.pending.'.$token;
+        $lock = Cache::lock($key.'.confirm', 10);
 
-        if (! is_array($pending)) {
+        if (! $lock->get()) {
             return [
                 'ok' => false,
-                'expired' => true,
-                'summary' => 'La confirmación expiró o ya se usó. Vuelve a pedirme la acción y te la mostraré de nuevo.',
+                'summary' => 'Hay otra solicitud procesando esta confirmación.',
             ];
         }
 
-        if (! hash_equals((string) ($pending['owner_key'] ?? ''), (string) $context['owner_key'])) {
-            return [
-                'ok' => false,
-                'denied' => true,
-                'summary' => 'No puedo confirmar una acción de otra conversación.',
-            ];
-        }
+        try {
+            $pending = Cache::get($key);
 
-        if ((int) ($pending['user_id'] ?? 0) !== (int) ($context['user']?->id ?? 0)) {
-            return [
-                'ok' => false,
-                'denied' => true,
-                'summary' => 'No puedo confirmar una acción de otra cuenta.',
-            ];
-        }
+            if (! is_array($pending)) {
+                return [
+                    'ok' => false,
+                    'expired' => true,
+                    'summary' => 'La confirmación expiró o ya se usó. Vuelve a pedirme la acción y te la mostraré de nuevo.',
+                ];
+            }
 
-        Cache::forget('chatbot.pending.'.$token);
+            if (! hash_equals((string) ($pending['owner_key'] ?? ''), (string) $context['owner_key'])) {
+                return [
+                    'ok' => false,
+                    'denied' => true,
+                    'summary' => 'No puedo confirmar una acción de otra conversación.',
+                ];
+            }
+
+            if ((int) ($pending['user_id'] ?? 0) !== (int) ($context['user']?->id ?? 0)) {
+                return [
+                    'ok' => false,
+                    'denied' => true,
+                    'summary' => 'No puedo confirmar una acción de otra cuenta.',
+                ];
+            }
+
+            if (! Cache::forget($key)) {
+                return [
+                    'ok' => false,
+                    'expired' => true,
+                    'summary' => 'La confirmación expiró o ya se usó. Vuelve a pedirme la acción y te la mostraré de nuevo.',
+                ];
+            }
+        } finally {
+            $lock->release();
+        }
 
         if (! $accept) {
             $this->record((string) $pending['tool'], 'cancelled', (array) $pending['args'], $context, hrtime(true), 'Cancelado por el usuario.');

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApiClient;
 use App\Models\AuditLog;
 use App\Models\Reporte;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -105,21 +107,28 @@ class UsuarioController extends Controller
         }
 
         $anterior = $user->role;
-        $user->forceFill(['role' => $datos['role']])->save();
+        DB::transaction(function () use ($user, $datos, $anterior): void {
+            $user->forceFill(['role' => $datos['role']])->save();
 
-        // Si la cuenta pasa a ONG y todavia no tiene ficha, se crea en
-        // estado pendiente para que aparezca en la cola de verificacion.
-        if ($datos['role'] === 'organizacion' && ! $user->organizacion()->exists()) {
-            $user->organizacion()->create([
-                'nombre' => $user->name,
-                'ruc' => $user->ruc,
-                'sector' => $user->sector,
-                'mision' => $user->mission,
-                'verificada' => false,
-            ]);
-        }
+            if ($anterior !== $datos['role']) {
+                ApiClient::query()->where('user_id', $user->id)->whereNull('revoked_at')->update([
+                    'active' => false,
+                    'revoked_at' => now(),
+                ]);
+            }
 
-        AuditLog::registrar('usuario.rol', $user, "{$anterior} → {$datos['role']}");
+            if ($datos['role'] === 'organizacion' && ! $user->organizacion()->exists()) {
+                $user->organizacion()->create([
+                    'nombre' => $user->name,
+                    'ruc' => $user->ruc,
+                    'sector' => $user->sector,
+                    'mision' => $user->mission,
+                    'verificada' => false,
+                ]);
+            }
+
+            AuditLog::registrar('usuario.rol', $user, "{$anterior} → {$datos['role']}");
+        });
 
         return back()->with('status', "Rol actualizado a {$user->rolLegible()}.");
     }

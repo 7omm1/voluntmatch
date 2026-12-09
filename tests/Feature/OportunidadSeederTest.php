@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\OportunidadController;
-use App\Models\Organizacion;
 use App\Models\Oportunidad;
-use App\Support\Peru;
+use App\Models\Organizacion;
+use Database\Seeders\OportunidadSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +15,7 @@ class OportunidadSeederTest extends TestCase
 
     public function test_siembra_tres_ong_con_diez_oportunidades_cada_una(): void
     {
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
 
         $this->assertSame(30, Oportunidad::count());
         $this->assertSame(3, Organizacion::count());
@@ -40,22 +40,20 @@ class OportunidadSeederTest extends TestCase
         $this->assertTrue($primera->organizacion->verificada);
     }
 
-    public function test_los_rucs_sembrados_pasan_el_digito_verificador(): void
+    public function test_las_ong_de_demostracion_no_tienen_ruc_telefono_ni_direccion(): void
     {
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
 
-        Organizacion::whereNotNull('ruc')->get()->each(function (Organizacion $organizacion) {
-            $this->assertTrue(
-                Peru::rucValido($organizacion->ruc),
-                "El RUC {$organizacion->ruc} de {$organizacion->nombre} no es válido."
-            );
-        });
+        $this->assertFalse(Organizacion::whereNotNull('ruc')
+            ->orWhereNotNull('telefono')
+            ->orWhereNotNull('direccion')
+            ->exists());
     }
 
     public function test_es_idempotente(): void
     {
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
 
         $this->assertSame(30, Oportunidad::count());
         $this->assertSame(3, Organizacion::count());
@@ -63,7 +61,7 @@ class OportunidadSeederTest extends TestCase
 
     public function test_el_listado_prefiere_la_base_de_datos_al_fallback_estatico(): void
     {
-        $this->seed(\Database\Seeders\OportunidadSeeder::class);
+        $this->seed(OportunidadSeeder::class);
 
         $titulos = array_column(OportunidadController::demo(), 'title');
         $this->assertContains('Rediseño web accesible', $titulos);

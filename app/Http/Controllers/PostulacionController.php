@@ -16,10 +16,10 @@ class PostulacionController extends Controller
     public function guardar(Request $request)
     {
         $datos = $request->validate([
-            'oportunidad_id' => ['required', 'integer', Rule::exists('oportunidades', 'id')],
+            'oportunidad_id' => ['required', 'integer', Rule::exists('oportunidades', 'id')->where('estado', 'publicada')],
         ]);
 
-        $oportunidad = Oportunidad::findOrFail($datos['oportunidad_id']);
+        $oportunidad = Oportunidad::publicadas()->findOrFail($datos['oportunidad_id']);
 
         // Idempotente: si ya postuló a este reto, no duplicamos la fila.
         Postulacion::firstOrCreate(

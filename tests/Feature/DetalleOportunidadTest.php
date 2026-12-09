@@ -66,4 +66,18 @@ class DetalleOportunidadTest extends TestCase
             ->assertOk()
             ->assertSee('/detalle-oportunidad/rediseno-web-accesible', false);
     }
+
+    public function test_el_catalogo_y_la_ficha_ocultan_oportunidades_no_publicadas(): void
+    {
+        $borrador = Oportunidad::factory()->create(['estado' => 'borrador']);
+        $archivada = Oportunidad::factory()->create(['estado' => 'archivada']);
+
+        $this->get('/oportunidades')->assertOk()
+            ->assertDontSee($borrador->titulo)
+            ->assertDontSee($archivada->titulo)
+            ->assertDontSee('/detalle-oportunidad/rediseno-web-accesible', false);
+
+        $this->get(route('detalle-oportunidad', $borrador))->assertNotFound();
+        $this->get(route('detalle-oportunidad', $archivada))->assertNotFound();
+    }
 }

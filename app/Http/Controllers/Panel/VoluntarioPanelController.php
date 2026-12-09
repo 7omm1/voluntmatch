@@ -99,7 +99,7 @@ class VoluntarioPanelController extends Controller
      */
     public function postular(Request $request, Oportunidad $oportunidad): JsonResponse
     {
-        abort_unless($oportunidad->exists, 404);
+        abort_unless($oportunidad->exists && $oportunidad->estado === 'publicada', 404);
 
         $postulacion = Postulacion::firstOrCreate(
             [
