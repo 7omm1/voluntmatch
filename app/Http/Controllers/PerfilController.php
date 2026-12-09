@@ -13,10 +13,11 @@ class PerfilController extends Controller
     public function actualizar(Request $request)
     {
         $user = $request->user();
+        $userId = (int) $user->id;
 
         $datos = $request->validate([
             'name' => 'required|string|max:255',
-            'dni' => ['nullable', 'digits:8', Rule::unique('users', 'dni')->ignore($user->id)],
+            'dni' => ['nullable', 'digits:8', Rule::unique('users', 'dni')->ignore($userId)],
             'phone' => 'nullable|string|regex:/^9\d{8}$/',
             'region' => ['nullable', Rule::in(Peru::REGIONES)],
             'city' => 'nullable|string|max:100',
